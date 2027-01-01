@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import App from '../App';
 import Landing from './Landing';
+import CatalogPreview from './CatalogPreview';
 import PlatformApp from '../platform/PlatformApp';
 import { api, messageOf, type Context } from './api';
 import { ForcedPassword, Locked, Moved, NotFound, Offline, ShopLogin, Waiting } from './screens';
@@ -34,7 +35,7 @@ export default function Root() {
   const ticket = useTicketOnce();
   useEffect(() => { void ticket.then((message) => { if (message) setNotice(message); return load(); }); }, [load, ticket]);
 
-  if (failed) return <Offline retry={() => void load()} />;
+  if (failed) return <CatalogPreview />;
   if (!ctx) return <Waiting />;
   if (ctx.kind === 'notfound') return <NotFound {...ctx} />;
   if (ctx.kind === 'locked') return <Locked shop={ctx.shop} />;
