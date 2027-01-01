@@ -1,3 +1,4 @@
+import { BASENAME } from '../../app/api';
 import { useState } from 'react';
 import { KeyRound, Pencil, UserPlus } from 'lucide-react';
 import { useStore } from '../../app/store';
@@ -56,7 +57,7 @@ export function Staff() {
           <div className="flex justify-end gap-2 pt-1"><button type="button" className="btn btn-secondary" onClick={() => setForm(null)}>Đóng</button><button className="btn btn-primary">{form.id ? 'Lưu thay đổi' : 'Tạo tài khoản'}</button></div>
         </form>
       </Modal>}
-      {temp && <TempPassword {...temp} url={location.origin} onClose={() => setTemp(null)} />}
+      {temp && <TempPassword {...temp} url={location.origin + (BASENAME === '/' ? '' : BASENAME)} onClose={() => setTemp(null)} />}
       {confirmNode}
     </div>
   );

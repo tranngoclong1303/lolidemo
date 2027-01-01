@@ -6,7 +6,7 @@
   "description": "Nhịp: nền tảng quản lý cho thuê quần áo và bán hàng cho nhiều shop",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build --ssr server/main.ts --outDir dist-server --emptyOutDir && vite build --ssr server/cli.ts --outDir dist-server --emptyOutDir=false",
+    "build": "tsc -b && vite build && vite build --ssr server/main.ts --outDir dist-server --emptyOutDir && vite build --ssr server/cli.ts --outDir dist-server --emptyOutDir=false && node scripts/vercel-output.mjs",
     "start": "node dist-server/main.js",
     "admin": "NHIP_CLI=1 node dist-server/cli.js admin",
     "demo:reset": "node scripts/demo-reset.mjs",

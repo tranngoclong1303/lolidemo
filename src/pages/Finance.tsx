@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Download, Wallet } from 'lucide-react';
 import { useHome, useStore } from '../app/store';
@@ -171,7 +172,7 @@ export default function Finance() {
                     return (
                       <tr key={r.customer.id}>
                         <td>
-                          <a className="font-medium text-brand hover:underline" href={`/customers/${r.customer.id}`}>{r.customer.name}</a>
+                          <Link className="font-medium text-brand hover:underline" to={`/customers/${r.customer.id}`}>{r.customer.name}</Link>
                           <div className="text-[11px] text-muted">{r.customer.code} · {r.customer.phone}{overdue ? ' · vượt hạn mức' : ''}</div>
                         </td>
                         <td className="num">{r.orderCount}</td>

@@ -6,6 +6,8 @@ import type { Target } from './tenants';
 
 export type Env = { Variables: { target: Target }; Bindings: { incoming?: { socket?: { remoteAddress?: string } } } };
 export const hostOf = (c: Context) => c.req.header('host') ?? new URL(c.req.url).host;
+/** Chỉ dùng ở bản DEMO một địa chỉ: trang web cho biết đang mở shop nào. Bản thật bỏ qua header này và chỉ tin tên miền. */
+export const siteOf = (c: Context) => (config.singleHost ? (c.req.header('x-nhip-site') ?? '').toLowerCase() : undefined);
 export function ipOf(c: Context<Env>): string {
   if (config.trustProxy) { const list = (c.req.header('x-forwarded-for') ?? '').split(',').map((x) => x.trim()).filter(Boolean); if (list.length) return list[list.length - 1]; }
   return c.env?.incoming?.socket?.remoteAddress ?? 'local';

@@ -35,7 +35,17 @@ Bản trước lưu dữ liệu trong trình duyệt. Mở http://localhost:5173
 - **Quản trị nền tảng** tạo, khóa, đổi địa chỉ shop và đặt lại mật khẩu Chủ shop. Tài khoản này không nằm trong shop nào và không đọc được dữ liệu kinh doanh.
 - **Chủ shop** quản lý nhân viên, quyền, chi nhánh, hàng hóa, booking và cấu hình của riêng shop.
 
-## 3. Triển khai thật
+## 3. Đưa bản DEMO lên Vercel
+
+Import thư mục này vào Vercel (qua GitHub), giữ nguyên cấu hình mặc định: Framework Vite, lệnh build `npm run build`, không đổi Output Directory. Không cần khai báo biến nào để chạy thử.
+
+- Địa chỉ `*.vercel.app` không có subdomain cho từng shop, nên bản DEMO đặt shop ở đường dẫn: `/s/dang-fashion`, `/s/luna-rental`, quản trị nền tảng ở `/s/admin`.
+- Bản DEMO có shop và tài khoản mẫu ai cũng đăng nhập được. Đừng nhập dữ liệu khách thật.
+- Chưa có database thì dữ liệu nằm tạm trong bộ nhớ: có thể mất và người dùng bị đăng xuất bất cứ lúc nào. Muốn giữ dữ liệu, vào Storage trên Vercel, tạo PostgreSQL (ví dụ Neon), nối vào project để có biến `DATABASE_URL`, rồi Redeploy.
+- Vercel giới hạn mỗi lần gửi khoảng 4,5 MB, nên file sao lưu lớn không khôi phục được ở đây.
+- Khai báo `BASE_DOMAIN` thì app chạy như bản thật: mỗi shop một subdomain, bắt buộc có `DATABASE_URL`, không có tài khoản mẫu.
+
+## 4. Triển khai thật
 
 Cần một máy chủ Linux (2 GB RAM là đủ để bắt đầu), Node 22 trở lên, PostgreSQL 15 trở lên và một tên miền. Thay `tenmiencuatoi.com` bằng tên miền của bạn.
 
@@ -165,7 +175,7 @@ sudo -u postgres pg_dump -Fc nhip > /srv/backup/nhip-$(date +%F).dump
 4. Khóa một shop thì người đang dùng bị đăng xuất.
 5. Không thấy tài khoản mẫu ở trang đăng nhập.
 
-## 4. Đăng nhập và bảo mật
+## 5. Đăng nhập và bảo mật
 
 - Mật khẩu chỉ lưu bản băm. Mật khẩu tạm phải đổi ở lần đăng nhập đầu.
 - Phiên nằm trong cookie mà JavaScript không đọc được, chỉ gửi về đúng subdomain của shop.

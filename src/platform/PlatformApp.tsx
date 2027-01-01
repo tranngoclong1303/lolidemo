@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Check, ExternalLink, KeyRound, Link2, Lock, LogOut, Pencil, Plus, Search, Unlock, Upload } from 'lucide-react';
-import { api, ApiError, messageOf, type Context } from '../app/api';
+import { addressOf, api, ApiError, messageOf, type Context } from '../app/api';
 import { ForcedPassword, LoginForm, Logo, PasswordForm } from '../app/screens';
 import { TempPassword } from '../components/TempPassword';
 import { EmptyState, Modal, toast } from '../components/ui';
@@ -88,7 +88,7 @@ function Console({ me, base, lost, logout }: { me: string; base: string; lost: (
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[15px] font-semibold text-white" style={{ background: s.color ?? '#1d63d8' }}>{s.name.trim()[0]?.toUpperCase()}</span>
                 <div className="min-w-0"><div className="flex flex-wrap items-center gap-1.5"><b className="text-[14.5px]">{s.name}</b>{s.status === 'locked' ? <span className="badge badge-red">Đang khóa</span> : <span className="badge badge-green">Hoạt động</span>}{s.demo && <span className="badge badge-gray">Shop mẫu</span>}</div>
-                  <a className="inline-flex max-w-full items-center gap-1 text-[13px] text-brand hover:underline" href={s.url} target="_blank" rel="noreferrer"><span className="truncate">{s.subdomain}.{base}</span><ExternalLink size={12} className="shrink-0" /></a>
+                  <a className="inline-flex max-w-full items-center gap-1 text-[13px] text-brand hover:underline" href={s.url} target="_blank" rel="noreferrer"><span className="truncate">{addressOf(s.subdomain, base)}</span><ExternalLink size={12} className="shrink-0" /></a>
                   {s.lockReason && <div className="text-[12.5px] text-danger">{s.lockReason}</div>}{s.note && <div className="text-[12.5px] text-muted">{s.note}</div>}</div>
               </div>
               <div className="min-w-0 text-[13px]"><div className="font-medium">{s.ownerName}</div><div className="truncate text-muted">{s.ownerEmail}</div>{s.ownerPhone && <div className="text-muted">{s.ownerPhone}</div>}</div>
@@ -121,7 +121,7 @@ function Form({ title, wide, onClose, onSubmit, ok, danger, children }: { title:
   return <Modal open wide={wide} onClose={onClose} title={title}><form onSubmit={(e) => { e.preventDefault(); setBusy(true); void onSubmit().finally(() => setBusy(false)); }}><div className="space-y-3">{children}</div><div className="mt-4 flex justify-end gap-2"><button type="button" className="btn btn-secondary" onClick={onClose}>Đóng</button><button className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} disabled={busy}>{ok}</button></div></form></Modal>;
 }
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
-const Address = ({ label, base, value, onChange, auto }: { label: string; base: string; value: string; onChange: (v: string) => void; auto?: boolean }) => <label className="block"><span className="label">{label}</span><span className="flex items-center gap-2"><input className="input" required autoFocus={auto} autoCapitalize="none" value={value} onChange={(e) => onChange(e.target.value.toLowerCase())} /><span className="shrink-0 text-[13px] text-muted">.{base}</span></span></label>;
+const Address = ({ label, base, value, onChange, auto }: { label: string; base: string; value: string; onChange: (v: string) => void; auto?: boolean }) => <label className="block"><span className="label">{label}</span><span className="flex items-center gap-2">{base.endsWith('/') && <span className="shrink-0 text-[13px] text-muted">{base}</span>}<input className="input" required autoFocus={auto} autoCapitalize="none" value={value} onChange={(e) => onChange(e.target.value.toLowerCase())} />{!base.endsWith('/') && <span className="shrink-0 text-[13px] text-muted">.{base}</span>}</span></label>;
 
 function CreateShop({ base, send, onClose, onDone }: { base: string; send: Send; onClose: () => void; onDone: (r: { url: string; email: string; password: string }, name: string) => void }) {
   const [v, setV] = useState({ name: '', subdomain: '', ownerName: '', ownerEmail: '', ownerPhone: '', note: '', source: 'blank' as 'blank' | 'sample' | 'backup' });

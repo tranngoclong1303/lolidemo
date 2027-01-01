@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, Compass, Eye, EyeOff, Lock, MapPin, Phone, WifiOff } from 'lucide-react';
-import { api, messageOf, type Brand, type DemoAccount } from './api';
+import { addressOf, api, messageOf, type Brand, type DemoAccount } from './api';
 
 export const Logo = ({ size = 36 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0">
@@ -31,7 +31,7 @@ export function Notice({ icon, title, children, action }: { icon: ReactNode; tit
 export const Waiting = () => <main className="flex min-h-dvh items-center justify-center text-[14px] text-muted" role="status">Đang tải dữ liệu…</main>;
 export const Offline = ({ retry }: { retry: () => void }) => <Notice icon={<WifiOff size={26} />} title="Chưa kết nối được máy chủ" action={<button className="btn btn-primary" onClick={retry}>Thử lại</button>}>Kiểm tra mạng rồi thử lại. Dữ liệu đã lưu trước đó không bị ảnh hưởng.</Notice>;
 export const NotFound = ({ subdomain, base, rootUrl }: { subdomain: string; base: string; rootUrl: string }) => (
-  <Notice icon={<Compass size={26} />} title="Không có shop ở địa chỉ này" action={<a className="btn btn-secondary" href={rootUrl}>Về trang chính</a>}>Địa chỉ <b className="break-all text-ink">{subdomain}.{base}</b> chưa được cấp cho shop nào. Kiểm tra lại chính tả hoặc hỏi quản lý shop của bạn.</Notice>
+  <Notice icon={<Compass size={26} />} title="Không có shop ở địa chỉ này" action={<a className="btn btn-secondary" href={rootUrl}>Về trang chính</a>}>Địa chỉ <b className="break-all text-ink">{addressOf(subdomain, base)}</b> chưa được cấp cho shop nào. Kiểm tra lại chính tả hoặc hỏi quản lý shop của bạn.</Notice>
 );
 export const Locked = ({ shop }: { shop: Brand }) => <Notice icon={<Lock size={26} />} title={`${shop.name} đang tạm khóa`}>Shop tạm thời không truy cập được, dữ liệu vẫn được giữ nguyên. Chủ shop vui lòng liên hệ đơn vị cung cấp phần mềm để mở lại.</Notice>;
 export function Moved({ shop, url }: { shop: Brand; url: string }) {
@@ -70,7 +70,7 @@ export function LoginForm({ path, demo, onDone, notice }: { path: string; demo?:
       </form>
       {demo && demo.length > 0 && (
         <div className="mt-6 border-t border-line pt-4">
-          <p className="text-[12.5px] text-muted">Tài khoản mẫu, chỉ có khi chạy trên máy này. Bấm để điền sẵn.</p>
+          <p className="text-[12.5px] text-muted">Tài khoản mẫu, chỉ có ở bản dùng thử. Bấm để điền sẵn.</p>
           <div className="mt-2 divide-y divide-line rounded-xl border border-line">
             {demo.map((d) => <button key={d.email} type="button" className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left hover:bg-mist" onClick={() => setV({ email: d.email, password: d.password })}><span className="min-w-0"><span className="block text-[13px] font-medium">{d.name}</span><span className="block truncate text-[12px] text-muted">{d.email}</span></span><span className="badge badge-blue">{d.role}</span></button>)}
           </div>

@@ -15,13 +15,13 @@ import { keepOldUsers, readBackup } from './backup';
 import { shopTx } from './db';
 import { demoAccounts, demoShops, ensureDemo } from './demo';
 import { HttpError } from './errors';
-import { body, email, hostOf, ipOf, parse, pass, type Env } from './http';
+import { body, email, hostOf, ipOf, siteOf, parse, pass, type Env } from './http';
 import { platformRoutes, platformMe } from './platform';
 import { checkPassword, guardLogin, hashPassword, hashToken, requireStrong } from './security';
 import { clearToken, currentAccount, readToken, requireAccount, startSession } from './session';
 import { addShopLog, loadShop, lockShop, saveShop, type Account } from './shopdata';
 import { switchRoutes } from './switch';
-import { resolveHost, urlFor, type Shop } from './tenants';
+import { baseFor, resolveHost, urlFor, type Shop } from './tenants';
 import { makeCan, patchOf, viewFor } from './view';
 
 export const app = new Hono<Env>();
@@ -47,14 +47,14 @@ app.use('/api/*', async (c, next) => {
     if (!origin || !URL.canParse(origin) || new URL(origin).host !== hostOf(c) || (config.https && new URL(origin).protocol !== 'https:')) throw new HttpError(403, 'Yêu cầu đến từ địa chỉ khác nên bị từ chối.', 'bad_origin');
     if (!c.req.header('content-type')?.startsWith('application/json')) throw new HttpError(400, 'Chỉ nhận dữ liệu JSON.');
   }
-  c.set('target', await resolveHost(hostOf(c)));
+  c.set('target', await resolveHost(hostOf(c), siteOf(c)));
   await next();
 });
 app.use('/api/*', bodyLimit({ maxSize: 40 * 1024 * 1024, onError: () => { throw new HttpError(413, 'Dữ liệu gửi lên quá lớn.'); } }));
 
 /** Trang web hỏi: địa chỉ này là gì, và ai đang đăng nhập. */
 app.get('/api/context', async (c) => {
-  const t = c.var.target; const base = config.baseDomain;
+  const t = c.var.target; const base = baseFor(hostOf(c));
   const adminUrl = urlFor(config.adminSubdomain, hostOf(c));
   if (t.kind === 'root') return c.json({ kind: 'root', base, demo: config.demo ? { shops: (await demoShops()).map((s) => ({ name: s.name, color: s.branding.color, url: urlFor(s.subdomain, hostOf(c)) })), adminUrl } : undefined });
   if (t.kind === 'platform') return c.json({ kind: 'platform', base, rootUrl: urlFor('', hostOf(c)), ...(await platformMe(c)) });

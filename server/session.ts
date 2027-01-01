@@ -5,15 +5,17 @@ import type { Sql } from './db';
 import { HttpError } from './errors';
 import { hashToken, newToken } from './security';
 import type { Account } from './shopdata';
+import { siteOf } from './http';
 
 /** Cookie chỉ gắn với đúng một subdomain: không đặt Domain, và tiền tố __Host- buộc trình duyệt giữ như vậy. */
 type Context = HonoContext<any, any, any>;
-const name = (who: 'shop' | 'platform') => `${config.https ? '__Host-' : ''}nhip_${who}`;
-export const readToken = (c: Context, who: 'shop' | 'platform') => getCookie(c, name(who));
+/** Ở bản DEMO mọi shop chung một địa chỉ, nên tên cookie kèm tên shop để đăng nhập shop này không đè shop kia. */
+const name = (c: Context, who: 'shop' | 'platform') => `${config.https ? '__Host-' : ''}nhip_${who}${who === 'shop' && config.singleHost ? `_${(siteOf(c) ?? '').replace(/[^a-z0-9-]/g, '')}` : ''}`;
+export const readToken = (c: Context, who: 'shop' | 'platform') => getCookie(c, name(c, who));
 export function writeToken(c: Context, who: 'shop' | 'platform', token: string) {
-  setCookie(c, name(who), token, { path: '/', httpOnly: true, sameSite: 'Lax', secure: config.https, maxAge: SESSION_MAX_MS / 1000 });
+  setCookie(c, name(c, who), token, { path: '/', httpOnly: true, sameSite: 'Lax', secure: config.https, maxAge: SESSION_MAX_MS / 1000 });
 }
-export const clearToken = (c: Context, who: 'shop' | 'platform') => deleteCookie(c, name(who), { path: '/', secure: config.https });
+export const clearToken = (c: Context, who: 'shop' | 'platform') => deleteCookie(c, name(c, who), { path: '/', secure: config.https });
 export const expired = () => new HttpError(401, 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.', 'session_expired');
 
 export async function startSession(q: Sql, c: Context, shopId: string, accountId: string) {

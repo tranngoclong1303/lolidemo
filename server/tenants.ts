@@ -25,11 +25,12 @@ export async function requireFree(q: Sql, sub: string, shopId?: string) {
   if (b) throw new HttpError(409, `Subdomain "${sub}" từng thuộc một shop khác nên không cấp lại được.`);
 }
 
-export async function resolveHost(hostHeader: string): Promise<Target> {
+export async function resolveHost(hostHeader: string, site?: string): Promise<Target> {
   const host = hostHeader.toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
   const base = config.baseDomain;
-  if (host === base || host === `www.${base}` || (!config.production && (host === '127.0.0.1' || host === '[::1]'))) return { kind: 'root' };
-  const sub = host.endsWith(`.${base}`) ? host.slice(0, -base.length - 1) : '';
+  if (site === '') return { kind: 'root' };
+  if (site === undefined && (host === base || host === `www.${base}` || (!config.production && (host === '127.0.0.1' || host === '[::1]')))) return { kind: 'root' };
+  const sub = site ?? (host.endsWith(`.${base}`) ? host.slice(0, -base.length - 1) : '');
   if (sub === config.adminSubdomain) return { kind: 'platform' };
   if (!/^[a-z0-9-]{1,63}$/.test(sub)) return { kind: 'notfound', subdomain: sub || host };
   return platformTx(async (q): Promise<Target> => {
@@ -39,8 +40,11 @@ export async function resolveHost(hostHeader: string): Promise<Target> {
     return old ? { kind: 'moved', shop: old } : { kind: 'notfound', subdomain: sub };
   });
 }
+/** Phần đuôi để hiện địa chỉ shop trên màn hình. Kết thúc bằng "/" nghĩa là tên shop đứng sau. */
+export const baseFor = (hostHeader: string) => (config.singleHost ? `${hostHeader}/s/` : config.baseDomain);
 /** Địa chỉ của shop khác, giữ nguyên cổng đang dùng khi chạy local. */
 export function urlFor(subdomain: string, hostHeader: string): string {
+  if (config.singleHost) return `${config.https ? 'https' : 'http'}://${hostHeader}${subdomain ? `/s/${subdomain}` : ''}`;
   const port = /:(\d+)$/.exec(hostHeader)?.[0] ?? '';
   return `${config.https ? 'https' : 'http'}://${subdomain ? `${subdomain}.` : ''}${config.baseDomain}${port}`;
 }

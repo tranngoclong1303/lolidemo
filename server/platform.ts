@@ -13,7 +13,7 @@ import { createShop } from './provision';
 import { checkPassword, guardLogin, hashPassword, hashToken, newToken, requireStrong, tempPassword } from './security';
 import { clearToken, expired, readToken, writeToken } from './session';
 import { addShopLog, blankShop } from './shopdata';
-import { normalizeSubdomain, requireFree, urlFor, type Shop } from './tenants';
+import { baseFor, normalizeSubdomain, requireFree, urlFor, type Shop } from './tenants';
 
 interface Admin { id: string; email: string; name: string; password_hash: string; must_change: boolean }
 async function find(q: Sql, c: Context): Promise<Admin | null> {
@@ -89,7 +89,7 @@ platformRoutes.get('/shops', (c) => as(c, async (q) => {
   const users = await q.query<{ shop_id: string; n: number; last: Date | null }>('select shop_id, count(*) filter (where active)::int as n, max(last_login_at) as last from accounts group by shop_id');
   const owners = await q.query<{ shop_id: string; id: string; name: string; email: string; active: boolean; last_login_at: Date | null }>(`select shop_id, id, name, email, active, last_login_at from accounts where role_id = 'role_admin' order by created_at`);
   const olds = await q.query<{ subdomain: string; shop_id: string }>('select subdomain, shop_id from shop_old_subdomains order by changed_at desc');
-  return c.json({ base: config.baseDomain, shops: shops.map((s) => {
+  return c.json({ base: baseFor(hostOf(c)), shops: shops.map((s) => {
     const u = users.find((x) => x.shop_id === s.id);
     const times = [s.last_activity_at, u?.last].filter(Boolean).map((d) => new Date(d!).getTime());
     return { id: s.id, name: s.name, subdomain: s.subdomain, url: urlFor(s.subdomain, hostOf(c)), color: s.branding.color, status: s.status, lockReason: s.lock_reason, ownerName: s.owner_name, ownerEmail: s.owner_email, ownerPhone: s.owner_phone, note: s.note, demo: s.is_demo, createdAt: s.created_at, lastActivityAt: times.length ? new Date(Math.max(...times)) : null, users: u?.n ?? 0, owners: owners.filter((o) => o.shop_id === s.id).map((o) => ({ id: o.id, name: o.name, email: o.email, active: o.active, lastLoginAt: o.last_login_at })), oldSubdomains: olds.filter((o) => o.shop_id === s.id).map((o) => o.subdomain) };
